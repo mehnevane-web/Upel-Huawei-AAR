@@ -1,8 +1,6 @@
 package com.upel.huawei_iap;
 
 import android.app.Activity;
-import android.content.Intent;
-import android.util.Log;
 
 import androidx.annotation.NonNull;
 
@@ -11,16 +9,14 @@ import org.godotengine.godot.plugin.GodotPlugin;
 import org.godotengine.godot.plugin.SignalInfo;
 import org.godotengine.godot.plugin.UsedByGodot;
 
-import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Set;
 
 /**
  * Godot Android Plugin v2 entry point.
  *
- * This bridge deliberately exposes a conservative surface. Huawei IAP callbacks and
- * order verification must be completed against the exact IAP SDK API contract used
- * by the host app before production release.
+ * Huawei IAP callbacks and server-side order verification will be wired
+ * step by step once the AAR build passes cleanly.
  */
 public final class HuaweiIAPPlugin extends GodotPlugin {
     private static final String TAG = "UPEL_HuaweiIAP";
@@ -38,13 +34,13 @@ public final class HuaweiIAPPlugin extends GodotPlugin {
     @NonNull
     @Override
     public Set<SignalInfo> getPluginSignals() {
-        return new HashSet<>(Arrays.asList(
-            new SignalInfo("initialized", new String[] {"available"}, new Class<?>[] {Boolean.class}),
-            new SignalInfo("products_loaded", new String[] {"payload"}, new Class<?>[] {String.class}),
-            new SignalInfo("purchase_updated", new String[] {"payload"}, new Class<?>[] {String.class}),
-            new SignalInfo("purchase_cancelled", new String[] {}, new Class<?>[] {}),
-            new SignalInfo("error", new String[] {"code", "message"}, new Class<?>[] {Integer.class, String.class})
-        ));
+        Set<SignalInfo> signals = new HashSet<>();
+        signals.add(new SignalInfo("initialized", Boolean.class));
+        signals.add(new SignalInfo("products_loaded", String.class));
+        signals.add(new SignalInfo("purchase_updated", String.class));
+        signals.add(new SignalInfo("purchase_cancelled"));
+        signals.add(new SignalInfo("error", Integer.class, String.class));
+        return signals;
     }
 
     @UsedByGodot
@@ -54,8 +50,6 @@ public final class HuaweiIAPPlugin extends GodotPlugin {
             emitSignal("error", -1, "Android Activity is unavailable");
             return;
         }
-        // A successful environment readiness check must be implemented with
-        // Iap.getIapClient(activity).isEnvReady() before enabling the store UI.
         emitSignal("error", -2,
             "Bridge loaded. Complete Huawei IAP environment readiness and callback wiring before production.");
         emitSignal("initialized", false);
