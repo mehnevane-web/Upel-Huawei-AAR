@@ -19,5 +19,6 @@ android {
 
 dependencies {
     compileOnly 'org.godotengine:godot:4.7.0.stable'
+    implementation 'androidx.annotation:annotation:1.9.1'
     implementation 'com.huawei.hms:iap:6.16.6.305'
 }
