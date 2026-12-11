@@ -1,0 +1,2 @@
+-keep class com.huawei.hms.iap.** { *; }
+-keep class com.huawei.hms.support.api.client.** { *; }
